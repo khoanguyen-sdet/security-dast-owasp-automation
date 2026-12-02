@@ -1,0 +1,32 @@
+name: Security DAST & Headers Gate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  security-headers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run HTTP Security Header Assertions
+        env:
+          TARGET_URL: https://www.saucedemo.com
+        run: pytest -v
+
+  owasp-zap-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://www.saucedemo.com
+          rules_file_name: zap-rules.tsv
+          fail_action: false
